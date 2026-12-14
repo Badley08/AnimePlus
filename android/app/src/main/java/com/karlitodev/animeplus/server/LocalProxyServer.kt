@@ -154,11 +154,11 @@ class LocalProxyServer(private val context: Context, private val port: Int = 888
                     .header("Accept", "*/*")
 
                 // Injection du Referer exact pour Anime-Sama et VoirAnime
-                if (targetUrl.contains("anime-sama.to")) {
+                if (targetUrl.contains("anime-sama.tv")) {
                     if (targetUrl.contains("episodes.js")) {
                         reqBuilder.header("Referer", targetUrl.substringBefore("episodes.js"))
                     } else {
-                        reqBuilder.header("Referer", "https://anime-sama.to/")
+                        reqBuilder.header("Referer", "https://anime-sama.tv/")
                     }
                 } else if (targetUrl.contains("voiranime")) {
                     reqBuilder.header("Referer", "https://voiranime.be/")

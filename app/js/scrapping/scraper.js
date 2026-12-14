@@ -1,7 +1,7 @@
 /**
  * scraper.js — Service de Scraping Réel & Robuste pour AnimePlus
  * Sources :
- * 1. Anime-Sama : https://anime-sama.to/
+ * 1. Anime-Sama : https://anime-sama.tv/
  *    - Recherche API : /catalogue/fragment.php?search={query} (renvoie JSON {"liste": "...", "total": X})
  *    - Fiche œuvre : /catalogue/{slug}/ (titre, alters, synopsis, fond, affiche, panneauAnime)
  *    - Épisodes : /{saison}/{langue}/episodes.js (tableaux réels eps1, eps2, eps3...)
@@ -168,7 +168,7 @@ const ScraperService = (() => {
 
   // --- Recherche Anime-Sama via fragment.php ---
   async function searchAnimeSama(query) {
-    const url = `https://anime-sama.to/catalogue/fragment.php?search=${encodeURIComponent(query)}`;
+    const url = `https://anime-sama.tv/catalogue/fragment.php?search=${encodeURIComponent(query)}`;
     const raw = await request(url, {
       headers: { 'Accept': 'application/json' }
     });
@@ -191,7 +191,7 @@ const ScraperService = (() => {
 
             if (!nom) return;
             if (!urlPath.startsWith('http')) {
-              urlPath = `https://anime-sama.to${urlPath.startsWith('/') ? '' : '/'}${urlPath}`;
+              urlPath = `https://anime-sama.tv${urlPath.startsWith('/') ? '' : '/'}${urlPath}`;
             }
 
             const badges = [];
@@ -652,7 +652,7 @@ const ScraperService = (() => {
     console.log('[Scraper] Chargement des nouveautés réelles Anime-Sama...');
     try {
       // Charge les animes de la page catalogue principale Anime-Sama
-      const url = `https://anime-sama.to/catalogue/fragment.php?type[]=Anime&order=date`;
+      const url = `https://anime-sama.tv/catalogue/fragment.php?type[]=Anime&order=date`;
       const raw = await request(url, { headers: { 'Accept': 'application/json' } });
       const data = JSON.parse(raw);
       if (data && data.liste) {
@@ -663,7 +663,7 @@ const ScraperService = (() => {
           let u = c.getAttribute('data-url') || c.querySelector('a')?.getAttribute('href') || '';
           const img = c.getAttribute('data-img') || c.querySelector('img')?.getAttribute('src') || '';
           if (nom && u) {
-            if (!u.startsWith('http')) u = `https://anime-sama.to${u.startsWith('/') ? '' : '/'}${u}`;
+            if (!u.startsWith('http')) u = `https://anime-sama.tv${u.startsWith('/') ? '' : '/'}${u}`;
             list.push({
               id: `as_${u.split('/').filter(Boolean).pop()}`,
               title: nom,

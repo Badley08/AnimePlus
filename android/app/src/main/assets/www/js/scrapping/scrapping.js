@@ -3,7 +3,7 @@
  */
 const ScrappingService = (() => {
   const SOURCES = {
-    animesama: 'https://anime-sama.to',
+    animesama: 'https://anime-sama.tv',
     voiranime: 'https://voiranime.be'
   };
   const PROXIES = [
@@ -891,7 +891,7 @@ const ScrappingService = (() => {
     if (url.startsWith('lien:')) {
       const lienId = url.slice(5);
       console.log(`[ScrappingService] Résolution Anime-Sama API lien: ${lienId} (jeton: ${jeton})`);
-      const apiUrl = `https://anime-sama.to/api/lien.php?j=${encodeURIComponent(jeton || '')}&l=${encodeURIComponent(lienId)}`;
+      const apiUrl = `https://anime-sama.tv/api/lien.php?j=${encodeURIComponent(jeton || '')}&l=${encodeURIComponent(lienId)}`;
       try {
         const raw = await requestText(apiUrl, 10000);
         const data = JSON.parse(raw);
@@ -1010,7 +1010,7 @@ const ScrappingService = (() => {
   async function getAnimeDetail(animeUrl, source) {
     if (!animeUrl) throw new Error('URL de l’anime manquante.');
     const normalized = new URL(animeUrl);
-    if (normalized.hostname.endsWith('anime-sama.to')) return getDetailAnimeSama(normalized.href);
+    if (normalized.hostname.endsWith('anime-sama.tv')) return getDetailAnimeSama(normalized.href);
     if (normalized.hostname.endsWith('voiranime.be')) return getDetailVoirAnime(normalized.href);
     throw new Error(`Source non prise en charge : ${source || normalized.hostname}.`);
   }

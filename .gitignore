@@ -22,3 +22,4 @@ local.properties
 *.apk
 /platform-tools*.zip
 kotlin-compiler*.salive
+firestore.rules

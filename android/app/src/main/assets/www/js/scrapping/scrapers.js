@@ -13,7 +13,7 @@ const Scrappers = (() => {
   const SOURCES = {
     animesama: {
       label: 'Anime-Sama',
-      sitemap: 'https://anime-sama.to/sitemap.xml',
+      sitemap: 'https://anime-sama.tv/sitemap.xml',
       // URLs de fiches : /catalogue/<slug>/ (on ignore les sous-pages saison/langue)
       accept: path => /^\/catalogue\/[^/]+\/?$/i.test(path)
     },

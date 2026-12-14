@@ -1,13 +1,32 @@
 # Journal des Versions (CHANGELOG) — Anime Plus
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Release-v1.3.1-00F0FF?style=for-the-badge&logo=android&logoColor=black" alt="Release v1.3.1" />
-  <img src="https://img.shields.io/badge/Build-5-38BDF8?style=for-the-badge" alt="Build 5" />
+  <img src="https://img.shields.io/badge/Release-v1.4.0-00F0FF?style=for-the-badge&logo=android&logoColor=black" alt="Release v1.4.0" />
+  <img src="https://img.shields.io/badge/Build-6-38BDF8?style=for-the-badge" alt="Build 6" />
   <img src="https://img.shields.io/badge/Platform-Android_8.0+-10B981?style=for-the-badge&logo=android&logoColor=white" alt="Platform" />
-  <img src="https://img.shields.io/badge/License-GNU_GPL_v3.0-blue?style=for-the-badge" alt="License" />
+  <img src="https://img.shields.io/badge/License-GNU_GPL_v2.0-blue?style=for-the-badge" alt="License" />
 </p>
 
 Ce document recense l'historique exhaustif des modifications, corrections, évolutions architecturales et fonctionnalités apportées à chaque version de l'application **Anime Plus**.
+
+---
+
+## [<img src="https://img.shields.io/badge/v1.4.0_Build_6-2026--12--14-00F0FF?style=flat-square" alt="v1.4.0" />](https://github.com/Badley08/AnimePlus/releases/tag/v1.4.0) — Mise à jour intégrée, Migration anime-sama.tv & WebView HTTPS
+
+<p>
+  <img src="https://img.shields.io/badge/Type-Feature_&_Security-00F0FF?style=flat-square" alt="Feature & Security" />
+  <img src="https://img.shields.io/badge/Domain-anime--sama.tv-A855F7?style=flat-square" alt="Domain" />
+  <img src="https://img.shields.io/badge/Android-PackageInstaller_&_WebViewAssetLoader-10B981?style=flat-square" alt="Android" />
+</p>
+
+### Nouveautés & Améliorations
+- **Mise à jour intégrée** : vérification des releases, téléchargement de l'APK avec progression et lancement de l'installation Android (`PackageInstaller` + `InstallResultReceiver`) depuis les paramètres de l'application.
+- **Vérifications avant installation** : le fichier doit être un APK officiel de la release GitHub, cibler `com.karlitodev.animeplus`, avoir un `versionCode` supérieur et porter la même signature que l'application installée.
+- **Migration vers `anime-sama.tv`** : remplacement complet de l'ancien domaine `anime-sama.to` par `anime-sama.tv` dans les scrapers, l'index du catalogue, le proxy local, l'intercepteur OkHttp et les en-têtes `Referer` / `Origin`.
+- **WebView HTTPS & Plein Écran HTML5** : passage à `WebViewAssetLoader` (`appassets.androidplatform.net`) pour servir les assets sur une origine HTTPS sécurisée, ajout du support plein écran vidéo HTML5 (`onShowCustomView`) et démarrage sécurisé du serveur proxy local.
+- **Animations réglables** : option pour activer ou désactiver les animations de l'interface.
+- **Suppression du compte** : confirmation par mot de passe et suppression des avis associés.
+- **Inscription guidée** : formulaire découpé en étapes et choix élargi d'emblèmes.
 
 ---
 
@@ -21,7 +40,7 @@ Ce document recense l'historique exhaustif des modifications, corrections, évol
 </p>
 
 ### Streaming & Lecteur Vidéo
-- **Bypass Jeton Dynamique Anime-Sama** : Intégration du système du 12/11/2026 d'Anime-Sama. Extraction du jeton de session `epsJeton` et résolution des identifiants `lien:<id>` via `https://anime-sama.to/api/lien.php` avec en-têtes `Origin` et `Referer` obligatoires.
+- **Bypass Jeton Dynamique Anime-Sama** : Intégration du système du 12/11/2026 d'Anime-Sama. Extraction du jeton de session `epsJeton` et résolution des identifiants `lien:<id>` via `https://anime-sama.tv/api/lien.php` avec en-têtes `Origin` et `Referer` obligatoires.
 - **Expérience de Visionnage Netflix** :
   - Mémorisation en continu de la progression de lecture au centième de seconde près via l'événement `timeupdate`.
   - Reprise automatique transparente (`onloadedmetadata`) de là où la lecture s'était arrêtée.
@@ -100,6 +119,6 @@ Ce document recense l'historique exhaustif des modifications, corrections, évol
 ---
 
 <p align="center">
-  <b>Anime Plus</b> — Projet Open-Source sous licence <a href="LICENSE">GNU GPL v3.0</a>.<br />
+  <b>Anime Plus</b> — Projet Open-Source sous licence <a href="LICENSE">GNU GPL v2.0</a>.<br />
   Développé par <b>Karlito</b> • Idée originale par <b>Strong</b>.
 </p>

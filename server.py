@@ -33,11 +33,11 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
                 'Accept': '*/*'
             }
             # Définir automatiquement le bon Referer pour contourner les protections Anime-Sama
-            if 'anime-sama.to' in target_url:
+            if 'anime-sama.tv' in target_url:
                 if 'episodes.js' in target_url:
                     req_headers['Referer'] = target_url.split('episodes.js')[0]
                 else:
-                    req_headers['Referer'] = 'https://anime-sama.to/'
+                    req_headers['Referer'] = 'https://anime-sama.tv/'
             elif 'voiranime' in target_url:
                 req_headers['Referer'] = 'https://voiranime.be/'
 

@@ -2,9 +2,15 @@ package com.karlitodev.animeplus.update
 
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONException
 import org.json.JSONObject
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
+/**
+ * Vérifie la dernière release GitHub.
+ * Appel réseau bloquant : à exécuter hors du thread principal.
+ */
 object UpdateChecker {
 
     private const val GITHUB_API =
@@ -13,84 +19,96 @@ object UpdateChecker {
     private val client = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(10, TimeUnit.SECONDS)
+        .callTimeout(15, TimeUnit.SECONDS)
         .build()
 
     fun check(currentVersion: String): String {
         return try {
             val request = Request.Builder()
                 .url(GITHUB_API)
-                .header("Accept", "application/vnd.github.v3+json")
-                // GitHub exige un User-Agent explicite pour son API
+                .header("Accept", "application/vnd.github+json")
+                .header("X-GitHub-Api-Version", "2022-11-28")
                 .header("User-Agent", "AnimePlus-UpdateChecker")
                 .build()
 
-            // use { } ferme toujours la réponse, même en cas d'erreur HTTP
             client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return errorJson("HTTP ${response.code}")
-                val body = response.body?.string() ?: return errorJson("empty")
+                if (!response.isSuccessful) {
+                    return errorJson(httpErrorMessage(response.code, response.header("X-RateLimit-Remaining")))
+                }
+                val body = response.body?.string()
+                if (body.isNullOrEmpty()) return errorJson("Réponse vide")
 
                 val json = JSONObject(body)
-                val latestTag = json.getString("tag_name").trimStart('v', 'V')
-                val latestVersion = latestTag
-                val downloadUrl = pickDownloadUrl(json)
-                val changelog = readString(json, "body")
-                val hasUpdate = isNewer(latestVersion, currentVersion)
+                val latestVersion = cleanVersion(readString(json, "tag_name"))
+                if (latestVersion.isEmpty()) return errorJson("Tag de release invalide")
 
-                // JSONObject gère l'échappement de tous les champs (guillemets, \, retours à la ligne)
                 JSONObject()
-                    .put("hasUpdate", hasUpdate)
+                    .put("hasUpdate", isNewer(latestVersion, currentVersion))
                     .put("latestVersion", latestVersion)
-                    .put("downloadUrl", downloadUrl)
-                    .put("changelog", changelog)
+                    .put("downloadUrl", pickDownloadUrl(json))
+                    .put("changelog", readString(json, "body"))
                     .toString()
             }
+        } catch (e: IOException) {
+            errorJson("Réseau indisponible")
+        } catch (e: JSONException) {
+            errorJson("Réponse GitHub invalide")
         } catch (e: Exception) {
             errorJson(e.message ?: "Erreur inconnue")
         }
     }
 
-    private fun errorJson(message: String): String {
-        return JSONObject().put("error", message).toString()
+    private fun httpErrorMessage(code: Int, rateLimitRemaining: String?): String = when {
+        code == 404 -> "Aucune release publiée"
+        code == 403 && rateLimitRemaining == "0" -> "Limite de requêtes GitHub atteinte, réessaie plus tard"
+        else -> "HTTP $code"
     }
 
-    // optString() renvoie la chaîne "null" quand la valeur JSON est null, d'où ce helper
-    private fun readString(json: JSONObject, key: String): String {
-        return if (json.isNull(key)) "" else json.getString(key)
-    }
+    private fun errorJson(message: String): String =
+        JSONObject().put("error", message).toString()
 
-    /**
-     * Préfère l'asset .apk, sinon le premier asset, sinon la page de la release.
-     * Évite le crash quand la release n'a aucun asset.
-     */
+    // optString() renvoie "null" quand la valeur JSON est null, d'où ce helper
+    private fun readString(json: JSONObject, key: String): String =
+        if (json.isNull(key)) "" else json.getString(key)
+
+    /** Renvoie uniquement un asset APK téléchargeable, jamais la page HTML de la release. */
     private fun pickDownloadUrl(json: JSONObject): String {
         val assets = json.optJSONArray("assets")
-        var firstUrl: String? = null
-
         if (assets != null) {
             for (i in 0 until assets.length()) {
                 val asset = assets.optJSONObject(i) ?: continue
                 val url = readString(asset, "browser_download_url")
-                if (url.isEmpty()) continue
-                if (readString(asset, "name").endsWith(".apk", ignoreCase = true)) return url
-                if (firstUrl == null) firstUrl = url
+                if (url.isNotEmpty() && readString(asset, "name").endsWith(".apk", ignoreCase = true)) {
+                    return url
+                }
             }
         }
-        return firstUrl ?: readString(json, "html_url")
+        return ""
     }
 
-    private fun cleanVersion(version: String): String {
-        return version.trim().trimStart('v', 'V').substringBefore('-').substringBefore('+')
+    private fun cleanVersion(version: String): String =
+        version.trim().trimStart('v', 'V').substringBefore('+')
+
+    /** Découpe "1.2.3-beta" en (parties numériques [1, 2, 3], préversion = true). */
+    private fun parse(version: String): Pair<List<Int>, Boolean> {
+        val clean = cleanVersion(version)
+        val isPreRelease = clean.contains('-')
+        val numbers = clean.substringBefore('-').split(".").map { part ->
+            part.takeWhile { it.isDigit() }.toIntOrNull() ?: 0
+        }
+        return numbers to isPreRelease
     }
 
     private fun isNewer(latest: String, current: String): Boolean {
-        val l = cleanVersion(latest).split(".").map { it.takeWhile { c -> c.isDigit() }.toIntOrNull() ?: 0 }
-        val c = cleanVersion(current).split(".").map { it.takeWhile { ch -> ch.isDigit() }.toIntOrNull() ?: 0 }
+        val (l, latestPre) = parse(latest)
+        val (c, currentPre) = parse(current)
+
         for (i in 0 until maxOf(l.size, c.size)) {
             val lv = l.getOrElse(i) { 0 }
             val cv = c.getOrElse(i) { 0 }
-            if (lv > cv) return true
-            if (lv < cv) return false
+            if (lv != cv) return lv > cv
         }
-        return false
+        // Numéros identiques : 1.2.0 est plus récent que 1.2.0-beta
+        return currentPre && !latestPre
     }
 }

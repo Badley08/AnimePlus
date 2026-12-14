@@ -10,12 +10,12 @@
 
 <p align="center">
   <a href="https://github.com/Badley08/AnimePlus/releases/latest">
-    <img src="https://img.shields.io/badge/Release-v1.3.1-00F0FF?style=for-the-badge&logo=android&logoColor=black" alt="Latest Release" />
+    <img src="https://img.shields.io/badge/Release-v1.4.0-00F0FF?style=for-the-badge&logo=android&logoColor=black" alt="Latest Release" />
   </a>
-  <img src="https://img.shields.io/badge/Build-5-38BDF8?style=for-the-badge" alt="Build 5" />
+  <img src="https://img.shields.io/badge/Build-6-38BDF8?style=for-the-badge" alt="Build 6" />
   <img src="https://img.shields.io/badge/Platform-Android_8.0+_(API_26--37)-10B981?style=for-the-badge&logo=android&logoColor=white" alt="Android Platform" />
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-GNU_GPL_v3.0-blue?style=for-the-badge" alt="GNU GPL v3.0" />
+    <img src="https://img.shields.io/badge/License-GNU_GPL_v2.0-blue?style=for-the-badge" alt="GNU GPL v2.0" />
   </a>
 </p>
 
@@ -52,7 +52,7 @@
 
 L'application combine la puissance d'un moteur natif Android écrit en **Kotlin** (accélération matérielle, compression vidéo H.264 par Media3, téléchargements en tâche de fond) et la flexibilité d'une interface utilisateur web moderne en **HTML5 / CSS3 / JavaScript** animée avec **GSAP** et **Shaka Player**.
 
-> **Projet Open Source** sous licence **GNU General Public License v3.0**.  
+> **Projet Open Source** sous licence **GNU General Public License v2.0**.  
 > **Conception & Idée originale** : **Strong**  
 > **Architecture & Développement** : **Karlito**
 
@@ -143,8 +143,8 @@ AnimePlus/
 ### Système Anime-Sama (Mise à jour 12/11/2026)
 Anime-Sama utilise désormais une sécurisation dynamique basée sur des jetons éphémères (`epsJeton`) et des identifiants de liens obfusqués :
 1. Extraction du jeton de session `epsJeton` et de la variable `epsMeta` depuis le script de la page de saison.
-2. Résolution des flux protégés `lien:<id>` via requête HTTP POST/GET vers `https://anime-sama.to/api/lien.php?j=<jeton>&l=<id>`.
-3. Injection automatique des en-têtes de sécurité requis (`Origin: https://anime-sama.to`, `Referer: https://anime-sama.to/`, `X-Requested-With: XMLHttpRequest`) à travers le proxy local.
+2. Résolution des flux protégés `lien:<id>` via requête HTTP POST/GET vers `https://anime-sama.tv/api/lien.php?j=<jeton>&l=<id>`.
+3. Injection automatique des en-têtes de sécurité requis (`Origin: https://anime-sama.tv`, `Referer: https://anime-sama.tv/`, `X-Requested-With: XMLHttpRequest`) à travers le proxy local.
 
 ---
 
@@ -153,8 +153,8 @@ Anime-Sama utilise désormais une sécurisation dynamique basée sur des jetons 
 L'APK précompilé et signé est disponible directement sur la page des [Releases GitHub](https://github.com/Badley08/AnimePlus/releases/latest).
 
 ### Téléchargement Rapide :
-- Fichier : **`AnimePlus-v1.3.1.apk`**
-- Version : **1.3.1 (Build 5)**
+- Fichier : **`AnimePlus-v1.4.0.apk`**
+- Version : **1.4.0 (Build 6)**
 - Compatibilité : **Android 8.0 Oreo (API 26) à Android 15 (API 37)**
 - Signature : **APK v1, v2 & v3 (Release signée avec keystore officiel)**
 
@@ -200,7 +200,7 @@ L'APK précompilé et signé est disponible directement sur la page des [Release
 
 ## Licence & Mentions
 
-Distribué sous la licence **GNU General Public License v3.0**. Consultez le fichier [LICENSE](LICENSE) pour plus d'informations.
+Distribué sous la licence **GNU General Public License v2.0**. Consultez le fichier [LICENSE](LICENSE) pour plus d'informations.
 
 <p align="center">
   <b>Anime Plus</b> — Développé avec passion par <b>Karlito</b> • Idée originale par <b>Strong</b>.

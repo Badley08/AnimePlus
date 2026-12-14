@@ -10,6 +10,7 @@ import android.os.Build
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import com.karlitodev.animeplus.update.UpdateChecker
+import com.karlitodev.animeplus.update.UpdateInstaller
 import com.karlitodev.animeplus.utils.HashUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,7 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import org.json.JSONObject
 import java.lang.ref.WeakReference
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 class WebAppInterface(
     activity: Activity,
@@ -44,6 +46,7 @@ class WebAppInterface(
 
     // Un seul scope partagé : une exception dans une tâche n'annule pas les autres
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val updateInstallInProgress = AtomicBoolean(false)
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -61,14 +64,14 @@ class WebAppInterface(
                     .header("User-Agent", USER_AGENT)
                     .header("Accept", "*/*")
 
-                if (url.contains("anime-sama.to")) {
+                if (url.contains("anime-sama.tv")) {
                     if (url.contains("episodes.js")) {
                         reqBuilder.header("Referer", url.substringBefore("episodes.js"))
                     } else if (url.contains("/api/lien.php")) {
-                        reqBuilder.header("Referer", "https://anime-sama.to/")
+                        reqBuilder.header("Referer", "https://anime-sama.tv/")
                         reqBuilder.header("X-Requested-With", "XMLHttpRequest")
                     } else {
-                        reqBuilder.header("Referer", "https://anime-sama.to/")
+                        reqBuilder.header("Referer", "https://anime-sama.tv/")
                     }
                 } else if (url.contains("voiranime")) {
                     reqBuilder.header("Referer", "https://voiranime.be/")
@@ -151,6 +154,47 @@ class WebAppInterface(
         }
     }
 
+    @JavascriptInterface
+    fun installUpdate(downloadUrl: String) {
+        if (!updateInstallInProgress.compareAndSet(false, true)) {
+            sendUpdateInstallStatus("error", "Une mise à jour est déjà en cours.")
+            return
+        }
+
+        ioScope.launch {
+            try {
+                if (!UpdateInstaller.canInstall(context)) {
+                    val activity = activityRef.get()
+                        ?: throw IllegalStateException("L’écran de l’application n’est plus disponible.")
+                    activity.runOnUiThread {
+                        try {
+                            UpdateInstaller.openInstallPermissionSettings(activity)
+                            sendUpdateInstallStatus(
+                                "permission_required",
+                                "Autorise AnimePlus à installer des applications, puis relance le téléchargement."
+                            )
+                        } catch (e: Exception) {
+                            sendUpdateInstallStatus("error", e.message ?: "Impossible d’ouvrir les paramètres d’installation.")
+                        }
+                    }
+                    return@launch
+                }
+
+                sendUpdateInstallStatus("downloading", "Téléchargement de la mise à jour…", 0)
+                val apk = UpdateInstaller.download(context, downloadUrl) { percent ->
+                    sendUpdateInstallStatus("downloading", "Téléchargement de la mise à jour…", percent)
+                }
+                sendUpdateInstallStatus("installing", "Vérification et préparation de l’installation…")
+                UpdateInstaller.install(context, apk)
+                sendUpdateInstallStatus("submitted", "Installation transmise à Android.")
+            } catch (e: Exception) {
+                sendUpdateInstallStatus("error", e.message ?: "Impossible d’installer la mise à jour.")
+            } finally {
+                updateInstallInProgress.set(false)
+            }
+        }
+    }
+
     // Info OS pour le JS
     @JavascriptInterface
     fun getDeviceInfo(): String {
@@ -185,6 +229,14 @@ class WebAppInterface(
 
     private fun sendHttpError(callbackId: String, message: String) {
         runJs("window.onNativeHttpError && window.onNativeHttpError(${JSONObject.quote(callbackId)}, ${JSONObject.quote(message)})")
+    }
+
+    private fun sendUpdateInstallStatus(status: String, message: String, percent: Int? = null) {
+        val result = JSONObject()
+            .put("status", status)
+            .put("message", message)
+        if (percent != null) result.put("percent", percent)
+        runJs("window.onNativeUpdateInstallStatus && window.onNativeUpdateInstallStatus($result)")
     }
 
     // post { } s'exécute sur le main thread et ne fait rien si la WebView n'existe plus

@@ -7,7 +7,7 @@
 const http = require("http");
 
 const ALLOWED_HOSTS = [
-  "anime-sama.to",
+  "anime-sama.tv",
   "voiranime.be",
   "ansembed.net",
   "vidmoly.to",
@@ -148,8 +148,8 @@ async function handler(req, res) {
     "Accept-Language": "fr-FR,fr;q=0.9",
   };
   if (parsed.pathname.includes("/api/lien.php")) {
-    headers["Referer"] = reqUrl.searchParams.get("referer") || "https://anime-sama.to/";
-    headers["Origin"] = "https://anime-sama.to";
+    headers["Referer"] = reqUrl.searchParams.get("referer") || "https://anime-sama.tv/";
+    headers["Origin"] = "https://anime-sama.tv";
     headers["X-Requested-With"] = "XMLHttpRequest";
     headers["Sec-Fetch-Dest"] = "empty";
     headers["Sec-Fetch-Mode"] = "cors";

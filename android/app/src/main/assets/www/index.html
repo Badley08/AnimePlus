@@ -494,7 +494,7 @@
         <i class="fa-solid fa-cloud-arrow-down" style="color:var(--accent);font-size:20px;"></i>
         <div>
           <b style="color:var(--text);">Mises à jour</b>
-          <p style="font-size:12px;color:var(--text-muted);">Version actuelle : <b style="color:var(--accent);" id="app-current-ver-label">v1.3.1</b></p>
+          <p style="font-size:12px;color:var(--text-muted);">Version actuelle : <b style="color:var(--accent);" id="app-current-ver-label">v1.4.0</b></p>
         </div>
       </div>
       <div id="update-check-status-box" style="margin-bottom:12px;font-size:13px;color:var(--text-muted);background:var(--surface-2);padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);">
@@ -596,7 +596,7 @@
     </div>
 
     <div style="text-align:center;padding:16px;color:var(--text-dim);font-size:12px;line-height:1.6;">
-      <b style="color:var(--text-muted);">Anime Plus v1.3.1 (Build 5)</b><br>
+      <b style="color:var(--text-muted);">Anime Plus v1.4.0 (Build 6)</b><br>
       Plateforme de streaming libre et indépendante • Développé par <b>Karlito</b>
     </div>
   </section>
@@ -630,8 +630,8 @@
             <i class="fa-solid fa-sparkles"></i>
           </div>
           <div>
-            <b style="font-size:16px;color:var(--text);">Nouveautés v1.3.1</b>
-            <p style="font-size:11px;color:var(--accent);">Comptes et expérience améliorés</p>
+            <b style="font-size:16px;color:var(--text);">Nouveautés v1.4.0</b>
+            <p style="font-size:11px;color:var(--accent);">Build 6 · Décembre 2026</p>
           </div>
         </div>
         <button id="update-modal-close" style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:6px;font-size:16px;"><i class="fa-solid fa-xmark"></i></button>
@@ -639,16 +639,20 @@
 
       <div style="font-size:13px;line-height:1.6;color:var(--text-muted);display:flex;flex-direction:column;gap:10px;">
         <div style="display:flex;gap:10px;align-items:flex-start;">
-          <span class="badge-pill badge-vostfr" style="flex-shrink:0;">COMPTE</span>
-          <span>Création et connexion à un compte en ligne avec récupération de session.</span>
+          <span class="badge-pill badge-vf" style="flex-shrink:0;">MISES À JOUR</span>
+          <span>Téléchargement et installation des APK de release directement depuis l’application, après vérification de la version et de la signature.</span>
         </div>
         <div style="display:flex;gap:10px;align-items:flex-start;">
-          <span class="badge-pill badge-vf" style="flex-shrink:0;">LECTEUR</span>
-          <span>Le bouton Retour Android ramène correctement depuis le lecteur, y compris en paysage.</span>
+          <span class="badge-pill badge-vostfr" style="flex-shrink:0;">SOURCES</span>
+          <span>Migration complète d’Anime-Sama vers le nouveau domaine anime-sama.tv et amélioration du lecteur plein écran HTML5.</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start;">
+          <span class="badge-pill badge-vostfr" style="flex-shrink:0;">INSCRIPTION</span>
+          <span>Création de compte guidée en plusieurs étapes, avec davantage d’emblèmes.</span>
         </div>
         <div style="display:flex;gap:10px;align-items:flex-start;">
           <span class="badge-pill" style="background:var(--accent-gradient);color:#04070D;flex-shrink:0;">DESIGN</span>
-          <span>Questionnaire de satisfaction avec note sur 10, ainsi que notes de version visibles dans les réglages.</span>
+          <span>Animations désactivables dans les paramètres et suppression de compte avec confirmation.</span>
         </div>
       </div>
 
@@ -727,7 +731,7 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
-const CURRENT_VERSION = '1.3.1';
+const CURRENT_VERSION = '1.4.0';
 let curScreen = 'splash';
 let currentAnime = null;
 let currentSeasons = [];
@@ -2718,6 +2722,54 @@ function renderSettings() {
         : 'Aucune note de version n’a été publiée.'
     );
     statusBox.appendChild(releaseNotes);
+
+    if (res && res.hasUpdate && window.Android && typeof window.Android.installUpdate === 'function') {
+      const downloadUrl = typeof res.downloadUrl === 'string' ? res.downloadUrl.trim() : '';
+      const apkUrl = downloadUrl.split(/[?#]/, 1)[0].toLowerCase();
+      if (apkUrl.endsWith('.apk')) {
+        const installButton = document.createElement('button');
+        installButton.type = 'button';
+        installButton.className = 'player-action-chip btn-primary-glow';
+        installButton.style.cssText = 'width:100%;justify-content:center;margin-top:12px;';
+        installButton.innerHTML = '<i class="fa-solid fa-download"></i> Télécharger et installer';
+        statusBox.appendChild(installButton);
+
+        const installStatus = document.createElement('p');
+        installStatus.setAttribute('role', 'status');
+        installStatus.setAttribute('aria-live', 'polite');
+        installStatus.style.cssText = 'margin-top:8px;font-size:12px;color:var(--text-muted);';
+        statusBox.appendChild(installStatus);
+
+        window.onNativeUpdateInstallStatus = result => {
+          if (!result) return;
+          installStatus.textContent = result.message || '';
+          installStatus.style.color = result.status === 'error'
+            ? 'var(--danger)'
+            : 'var(--text-muted)';
+          if (result.status === 'downloading' && Number.isFinite(result.percent)) {
+            installStatus.textContent = `${result.message || 'Téléchargement…'} ${result.percent}%`;
+          }
+          installButton.disabled = ['downloading', 'installing', 'submitted'].includes(result.status);
+          if (result.status === 'error' || result.status === 'permission_required') {
+            installButton.disabled = false;
+          }
+          if (result.status === 'submitted') {
+            installButton.hidden = true;
+          }
+        };
+
+        installButton.onclick = () => {
+          installButton.disabled = true;
+          installStatus.textContent = 'Préparation du téléchargement…';
+          window.Android.installUpdate(downloadUrl);
+        };
+      } else {
+        const unavailable = document.createElement('p');
+        unavailable.style.cssText = 'margin-top:10px;font-size:12px;color:var(--text-muted);';
+        unavailable.textContent = 'Aucun fichier APK valide n’est joint à cette release.';
+        statusBox.appendChild(unavailable);
+      }
+    }
   }
 
   function renderReleaseNotes(container, markdown) {

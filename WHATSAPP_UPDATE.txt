@@ -1,0 +1,18 @@
+🔥 *Anime Plus v1.4.0 (Build 6) est disponible !* 📱✨
+
+Nouvelle mise à jour avec plusieurs améliorations importantes :
+
+🌐 *Sources & Streaming*
+• *Migration vers anime-sama.tv* : tous les liens, catalogues et flux Anime-Sama ont été mis à jour vers le nouveau domaine officiel !
+• *Lecteur plein écran amélioré* : support complet du plein écran vidéo HTML5 et affichage optimisé via WebView HTTPS.
+
+📲 *Mises à jour intégrées dans l'app*
+• *Téléchargement & installation directe* de l'APK depuis les Paramètres sans passer par le navigateur.
+• *Sécurité renforcée* : vérification automatique de la version, du package et de la signature avant toute installation.
+
+👤 *Compte & Interface*
+• *Inscription guidée par étapes* avec plus d'emblèmes disponibles.
+• *Animations désactivables* dans les paramètres et *suppression du compte* avec confirmation par mot de passe.
+
+📥 *Télécharge la mise à jour ici :*
+👉 https://github.com/Badley08/AnimePlus/releases/latest
